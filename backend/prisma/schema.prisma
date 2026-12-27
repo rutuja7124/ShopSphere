@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// User roles
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+// Order statuses
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// Payment method
+enum PaymentMethod {
+  COD
+}
+
+// Email status
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// 1. USER TABLE
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String?
+  role      UserRole @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cartItems  CartItem[]
+  orders     Order[]
+  activities ActivityLog[]
+}
+
+// 2. CATEGORY TABLE
+model Category {
+  id           Int      @id @default(autoincrement())
+  categoryName String   @unique
+  createdAt    DateTime @default(now())
+
+  products Product[]
+}
+
+// 3. PRODUCT TABLE
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String   @db.Text
+  price       Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  imageUrl    String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+}
+
+// 4. CART ITEM TABLE
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+// 5. ORDER TABLE
+model Order {
+  id            Int           @id @default(autoincrement())
+  totalAmount   Decimal       @db.Decimal(10, 2)
+  status        OrderStatus   @default(PENDING)
+  paymentMethod PaymentMethod @default(COD)
+  address       String        @db.Text
+  phone         String
+  deliveryDate  DateTime?      // expected delivery date (set by admin)
+  deliveredAt   DateTime?   // actual delivery time (set when DELIVERED)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  orderItems OrderItem[]
+  emailLogs  EmailLog[]
+}
+
+// 6. ORDER ITEM TABLE
+model OrderItem {
+  id       Int     @id @default(autoincrement())
+  quantity Int
+  price    Decimal @db.Decimal(10, 2)
+
+  orderId Int
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+}
+
+// 7. ACTIVITY LOG TABLE
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  activity  String
+  createdAt DateTime @default(now())
+
+  userId Int?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+// 8. EMAIL LOG TABLE
+model EmailLog {
+  id        Int         @id @default(autoincrement())
+  recipient String
+  subject   String
+  status    EmailStatus @default(PENDING)
+  error     String?     @db.Text
+  sentAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  orderId Int?
+  order   Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+}

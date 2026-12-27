@@ -1,0 +1,35 @@
+.admin__tabs 
+{ display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;}
+.admin__scroll
+ { overflow-x: auto; }
+.admin__table 
+{ width: 100%; min-width: 720px; border-collapse: collapse; }
+.admin__table th, .admin__table td 
+{ text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid rgba(128, 128, 128, 0.3); }
+.admin__table select 
+{ font: inherit; padding: 6px; }
+.product-form 
+{ display: flex; flex-direction: column; gap: 14px; max-width: 520px; }
+.product-form label 
+{ display: flex; flex-direction: column; gap: 4px; }
+.product-form input, .product-form textarea, .product-form select { font: inherit; padding: 8px; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 6px; }
+/* In carts and Add product buttons */
+.btn.admin__cart-btn 
+{ background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+.btn.admin__add-btn
+ { background: #15803d; border-color: #15803d; color: #fff; }
+.btn.admin__cart-btn:hover, .btn.admin__add-btn:hover
+ { filter: brightness(1.1); }
+.btn.admin__cart-btn--active
+ { box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.35); }
+/* Admin buttons on a light background */
+.admin__tabs .btn.btn--ghost {
+    background: #ffffff;
+    border: 2px solid #1f2937;
+    color: #1f2937;
+}
+
+.admin__tabs .btn.btn--ghost:hover {
+    background: #1f2937;
+    color: #ffffff;
+}
