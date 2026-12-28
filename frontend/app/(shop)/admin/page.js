@@ -83,6 +83,7 @@ export default function AdminPage() {
                 <Link href="/admin/add-product" className="btn btn--ghost">Add product</Link>
                  <Link href="/admin/add-category" className="btn btn--ghost">Add Category</Link>
                  <Link href="/admin/users" className="btn btn--ghost">All Customers</Link>
+                 <link href="/admin/users" className="btn btn--ghost">Delivered Orders</link>
             </div>
 
             <div className="admin__scroll">
